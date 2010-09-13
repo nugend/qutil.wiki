@@ -17,9 +17,9 @@ h1. Functions
 
 h3. Note
 
-The examples given on this page are only meant to elaborate upon the unique features of the functions.  For explanations of the shared capabilities, please see [[Option Parser Function Parameters]].
+The examples given on this page are only meant to elaborate upon the unique features of the functions.  For explanations of the shared capabilities, please see [[Option Parser Function Parameters|Option Parameters]].
 
-h2(#parseArgs). @.utl.parseArgs@
+h2(#parse-args). @.utl.parseArgs@
 
 @.utl.parseArgs@ needs to be called in order for all options and arguments to be parsed.  @.utl.parseArgs@ should *only* be called once all options have been defined.  If there are any errors while processing the options or there are unrecognized options, @.utl.parseArgs@ will print a message indicating the error if one occurred and the valid arguments and options for the program.  It will then cause the program to exit.
 
@@ -56,7 +56,7 @@ At that point, the program would have exited, and the return value of the progra
 
 h2(#add-arg). @.utl.addArg@
 
-@.utl.addArg@ allows for required arguments and positional options to be parsed from the command line.  @.utl.addArg@ supports a "TYPE":qutil/option-parameters#type parameter, a DEFAULT parameter, a NUMBER parameter, and a HANDLER parameter in that order.  If the positional argument is optional, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addArg@ does *not* support boolean values in the TYPE parameter.
+@.utl.addArg@ allows for required arguments and positional options to be parsed from the command line.  @.utl.addArg@ supports a "TYPE":option-parameters#type parameter, a "DEFAULT":option-parameters#default parameter, a "NUMBER":option-parameters#number parameter, and a "HANDLER":option-parameters#handler parameter in that order.  If the positional argument is optional, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addArg@ does *not* support boolean values in the TYPE parameter.
 
 To simplify the handling of arguments, the function calls to add support for an argument should be called in the order they are to be taken from the command line.
 
@@ -111,12 +111,12 @@ q)y
 
 h2(#add-opt). @.utl.addOpt@
 
-@.utl.addOpt@ allows you to specify options that are evaluated if one of their associated flags are present on the command line.  @.utl.addOpt@ accepts a FLAG parameter, a "TYPE":qutil/option-parameters#type parameter and a HANDLER parameter in that order.
+@.utl.addOpt@ allows you to specify options that are evaluated if one of their associated flags are present on the command line.  @.utl.addOpt@ accepts a "FLAGS":option-parameters#flags parameter, a "TYPE":option-parameters#type parameter and a "HANDLER":option-parameters#handler parameter in that order.
 
 Because they are not positional, @.utl.addOpt@ definitions do not need to be made in any order.
 
 h2(#add-opt-def). @.utl.addOptDef@ 
 
-@.utl.addOptDef@ allows you specify options that are evaluated regardless if one of their associated flags are present on the command line or not. d@.utl.addOptDef@ supports a FLAG parameter, a "TYPE":qutil/option-parameters#type parameter, a DEFAULT parameter, and a HANDLER parameter in that order.  If the FLAG parameter is not present, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addOptDef@ does *not* support boolean values in the TYPE parameter.
+@.utl.addOptDef@ allows you specify options that are evaluated regardless if one of their associated flags are present on the command line or not. d@.utl.addOptDef@ supports a "FLAGS":option-parameters#flags parameter, a "TYPE":option-parameters#type parameter, a "DEFAULT":option-parameters#default parameter, and a "HANDLER":option-parameters#handler parameter in that order.  If the FLAGS parameter is not present, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addOptDef@ does *not* support boolean values in the TYPE parameter.
 
 Because they are not positional, @.utl.addOptDef@ definitions do not need to be made in any order.
