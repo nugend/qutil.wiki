@@ -1,8 +1,8 @@
 The option parsing facility is intended as a replacement and enhancement for @.Q.opt@.
 
-In addition to handling options, it handles binary flags, provides automatic casting of variables, automatic variable assignment, calling functions, and allows for non-option parameters to be mixed along with options.
+In addition to handling options, it parses required arguments and positional options, handles binary flags, provides automatic casting of variables, automatic variable assignment, calling functions, and allows for required arguments and positional options  to be mixed along with keyword options.
 
-The largest significant difference is that, in keeping with the normal command lines used in other tools, no single dash options are accepted.  All options must begin with two dashes.  This is because the standard convention for single dash options is for a single letter.  As 19 of a possible 52 alphabetical characters have been occupied and in the event that further single letter options come into usage, I have decided that no single letters will be supported.
+The largest significant difference is that, in keeping with the normal command lines used in other tools, no single dash options are accepted.  All options must begin with two dashes.  This is because the standard convention for single dash options is for a single letter.  As 19 of a possible 52 alphabetical characters have been reserved and in the event that further single letter options come into usage, I have decided that no single letters will be supported.
 
 Additionally, both separating the parameter from the parameter value by a space and an equals sign is allowed.  So the following two command lines are equivalent:
 
@@ -13,19 +13,86 @@ q script.q --foo bar
 </code>
 </pre>
 
-In total, there is one main function, one support function, and one variable.
+h1. Functions
 
-h2. .utl.args
+h3. Note
 
-@.utl.args@ contains all command line parameters that are not attached to an option.  Because the command line parsing is more strict than @.Q.opt@, this is easy to reason about.  As opposed to @.Q.opt@ any argument that does not immediately follow an option will be processed as an argument.
+The examples given on this page are only meant to elaborate upon the unique features of the functions.  For explanations of the shared capabilities, please see [[Option Parser Function Parameters]].
+
+h2(#parseArgs). @.utl.parseArgs@
+
+@.utl.parseArgs@ needs to be called in order for all options and arguments to be parsed.  @.utl.parseArgs@ should *only* be called once all options have been defined.  If there are any errors while processing the options or there are unrecognized options, @.utl.parseArgs@ will print a message indicating the error if one occurred and the valid arguments and options for the program.  It will then cause the program to exit.
+
+If the flag @.utl.DEBUG@ is set, the program will not exit when there is an error, but the message will still be printed.
+
+@.utl.parseArgs@ accepts a string argument that will be printed as the intended usage when there is a parsing error.  This string can contain the pattern @%cmd%@ which will be substituted with the usual explanation of arguments and options.
+
+<pre>
+<code>
+q script.q --foo
+
+q).utl.parseArgs[]
+error: Unrecognized options: 
+        --foo
+usage: q test.q 
+</code>
+</pre>
+
+<pre>
+<code>
+q script.q --foo
+
+q).utl.addOpt["bar";"I";`bar];
+q).utl.parseArgs["Program Usage: \nscript.q %cmd%"]
+error: Unrecognized options: 
+        --foo
+usage: Program Usage:
+script.q [ --bar bar ]
+        --bar     bar - INT
+</code>
+</pre>
+
+At that point, the program would have exited, and the return value of the program would be 1
+
+h2(#add-arg). @.utl.addArg@
+
+@.utl.addArg@ allows for required arguments and positional options to be parsed from the command line.  @.utl.addArg@ supports a "TYPE":qutil/option-parameters#type parameter, a DEFAULT parameter, a NUMBER parameter, and a HANDLER parameter in that order.  If the positional argument is optional, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addArg@ does *not* support boolean values in the TYPE parameter.
+
+To simplify the handling of arguments, the function calls to add support for an argument should be called in the order they are to be taken from the command line.
 
 For example:
 
 <pre>
 <code>
+.utl.addArg["I";0;1;`x];
+.utl.addArg["F";0f;1;`y];
+</code>
+</pre>
+
+In this code, the first argument to the script will be interpreted as an integer, the second argument will be interpreted as a float.  If the order of those two lines were reversed, the first argument would be interpreted as a float and the second would be interpreted as an integer.
+
+Because the option parsing facility is stricter in its interpretation of arguments than @.Q.opt@, it is possible to mix positional options and required arguments along with keyword options.
+
+For example:
+<pre>
+<code>
+.utl.require "qutil"
+.utl.addArg["*";"";1;`x];
+.utl.addArg["*";"";1;`y];
+.utl.addOpt["quux";"*";`quux];
+.utl.addOpt["foo";"*";`foo];
+.utl.parseArgs[]
+</code>
+</pre>
+
+called with:
+
+<pre>
+<code>
 q script.q --foo bar baz bat --quux quuux
-q).utl.args
+q)x
 "baz"
+q)y
 "bat"
 </code>
 </pre>
@@ -35,155 +102,21 @@ The @.z.x@ variable, and normal shell command line processing, are still relied 
 <pre>
 <code>
 q script.q -foo "bar baz" "bat bak" baq --quux quuux
-q).utl.args
+q)x
 "bat bak"
+q)y
 "baq"
 </code>
 </pre>
 
-h2. .utl.addOpt
+h2(#add-opt). @.utl.addOpt@
 
-The main function for the option parsing facility accepts three arguments.  The first are the options that will be processed, the second is the type to attempt to interpret the option as, and the third is what to do with the option once it has passed the first processing state.
+@.utl.addOpt@ allows you to specify options that are evaluated if one of their associated flags are present on the command line.  @.utl.addOpt@ accepts a FLAG parameter, a "TYPE":qutil/option-parameters#type parameter and a HANDLER parameter in that order.
 
-h3. First Parameter
+Because they are not positional, @.utl.addOpt@ definitions do not need to be made in any order.
 
-The first argument is always a list of characters.  It can be any character combination that isn't separated by whitespace.  Multiple names for an option can be provided by using comma separation.  For example, @"size"@ and @"size,count"@ are both valid.  The former will only respond to the option @--size@ while the latter will respond to both @--size@ and @--count@.
+h2(#add-opt-def). @.utl.addOptDef@ 
 
-h3. Second Parameter
+@.utl.addOptDef@ allows you specify options that are evaluated regardless if one of their associated flags are present on the command line or not. d@.utl.addOptDef@ supports a FLAG parameter, a "TYPE":qutil/option-parameters#type parameter, a DEFAULT parameter, and a HANDLER parameter in that order.  If the FLAG parameter is not present, the value provided in the DEFAULT parameter is used regardless of the TYPE parameter (a float could be given as the DEFAULT while the normal TYPE is an int).  @.utl.addOptDef@ does *not* support boolean values in the TYPE parameter.
 
-The second argument can be of three types: a boolean value, a single character, or a list of characters.  
-
-In the case that the argument is a boolean, the option will be treated as a binary flag.  If the boolean is @1b@, then it is a positive flag.  If the boolean is @0b@, then it is a negative flag.  The practical effects of this become apparent with the third parameter.  
-
-If the argument is a single character, then the option value is cast with that character as if the @$@ operator were being used.  So, for example, to interpret an option as an integer, you would use @"I"@, to interpret it as a date, you would use @"D"@, and to just interpret it as a character list, you would use @"*"@.  
-
-If the argument is a list of characters, then only the first character is used in the cast, but the option is interpreted as a list of values.  So, for example, we could interpret a list of integers for an option in the following fashion:
-
-<pre>
-<code>
-q script.q --foo="1 2 3"
-
-q).utl.addOpt["foo";(),"I";`intList]
-</code>
-</pre>
-
-h3. Third Parameter
-
-The third parameter is one of three things: A symbol, a function, or a pair of a symbol and a function.
-
-If it is a symbol, then the action is a simple assignment.  If the second parameter was a character or character list, the resulting value from applying the cast is stored in the variable:
-
-<pre>
-<code>
-q script.q --foo="1 2 3"
-
-q).utl.addOpt["foo";(),"I";`intList]
-q)intList
-1 2 3
-</code>
-</pre>
-
-If the option is not present, nothing is stored.
-
-If the second parameter as a boolean, then the boolean value provided is stored in the variable
-
-<pre>
-<code>
-q script.q --foo --bar
-
-q).utl.addOpt["foo";1b;`foo]
-q).utl.addOpt["bar";0b;`bar]
-q)foo
-1b
-q)bar
-0b
-</code>
-</pre>
-
-And if the flags are not present, then the opposite value is stored:
-
-<pre>
-<code>
-q script.q
-
-q).utl.addOpt["foo";1b;`foo]
-q).utl.addOpt["bar";0b;`bar]
-q)foo
-0b
-q)bar
-1b
-</code>
-</pre>
-
-If the third argument is a function and the second argument was a list or character list, then the function is called with the result of the cast.  Again, if the option was not present, the function is not invoked.  
-
-If the third arugment is a funciton and the second argument was a boolean, then the function is *only* called when the flag is present, regardless of the value of the boolean in the second argument.  If it is called, it will be given the value of second argument.
-
-<pre>
-<code>
-q script.q --bar
-
-q).utl.addOpt["bar";0b;{show "Called with: ",string x}]
-Called with: 0
-q).utl.addOpt["foo";1b;{show "Called with: ", string x}]
-</code>
-</pre>
-
-If the third argument is a pair, the function will be called with the result of the cast, and then the return value of that function will be assigned to the variable.  If the second argument was a character or character list, this will only happen when the parameter is present.  
-
-<pre>
-<code>
-q script.q --bar 20
-
-q).utl.addOpt["bar";"I";(`bar;{x*20})]
-q).utl.addOpt["foo";"I";(`foo;{x*10})]
-q)bar
-400
-q)foo
-'foo
-</code>
-</pre>
-
-If the second argument was a boolean, the function will *always* be called, regardless of whether or not the flag was present.  The function will be given the XOR value of whether or not the flag was present and the second argument.
-
-<pre>
-<code>
-q script.q --bar
-
-q).utl.addOpt["bar";0b;(`bar;{show "Called with: ",string x;x})]
-Called with: 0
-q).utl.addOpt["foo";1b;(`foo;{show "Called with: ", string x;x})]
-Called with: 0
-q)bar
-0b
-q)foo
-0b
-</code>
-</pre>
-
-h2. .utl.opts.finalize
-
-@.utl.opts.finalize@ raises an error if any parameters were unhandled and will also exit the program if provided a usage message.
-
-<pre>
-<code>
-q script.q --foo
-
-q).utl.opts.finalize[]
-'Unrecognized options: 
-        --foo
-</code>
-</pre>
-
-<pre>
-<code>
-q script.q --foo
-
-q).utl.opts.finalize["Usage: q ", string .z.f]
-Unrecognized options: 
-        --foo
-Usage: q blah.q
-</code>
-</pre>
-
-At that point, the program would have exited, and the return value of the program would be 1
+Because they are not positional, @.utl.addOptDef@ definitions do not need to be made in any order.
