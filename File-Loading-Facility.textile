@@ -54,7 +54,7 @@ The variable @.utl.FILELOADING@ has the absolute path, as a symbol, of the file 
 
 h3(#pkgloading). .utl.PKGLOADING
 
-The variable @.utl.PKGLOADING@ contains the absolute path, as a symbol, of the *package* that is being loaded.  In the parlance of the file loading facility, a *package* is any directory found in the @.utl.QPATH@ variable (see the installation instructions to change the paths that end up in this variable) and may have a version number.  As an example, the following are all package names: @"foo"@, @"foo.2"@, @"foo.2.3.1"@, @"bar.2.2"@.  This variable is intended to allow users to load related files from a package without knowing the version number of the package being loaded or the path where the package has been placed and may be used along with the file loading functions to accomplish this easily.
+The variable @.utl.PKGLOADING@ contains the absolute path, as a symbol, of the *package* that is being loaded.  In the parlance of the file loading facility, a *package* is any directory found in the @.utl.QPATH@ variable (see the installation instructions to change the paths that end up in this variable) and may have a version number.  As an example, the following are all package names: @"foo"@, @"foo-2"@, @"foo-2.3.1"@, @"bar-2.2"@.  This variable is intended to allow users to load related files from a package without knowing the version number of the package being loaded or the path where the package has been placed and may be used along with the file loading functions to accomplish this easily.
 
 h3. .utl.LOADED
 
@@ -81,28 +81,28 @@ Given a path string, @.utl.require@ will look within the list of directories con
 
 e.g.:
 
-Provided the following packages are available: @"foo"@, @"foo.1.2"@, @"foo.2"@ and that they are located within @"/my/path"@
+Provided the following packages are available: @"foo"@, @"foo-1.2"@, @"foo-2"@ and that they are located within @"/my/path"@
 
 <pre>
 <code>
 q).utl.require "foo"
 q) / The file "/my/path/foo/init.q" was loaded
 
-q).utl.require "foo.1.2"
+q).utl.require "foo-1.2"
 q) / The file "/my/path/foo.1.2/init.q" was loaded
 
-q).utl.require "foo.2.2"
-'A matching package was not found for 'foo2.2' with version string ''.  Paths searched:
+q).utl.require "foo-2.2"
+'A matching package was not found for 'foo-2.2' with version string ''.  Paths searched:
         :/my/path
 </code>
 </pre>
 
-Provided the following packages are available: @"foo.1.2"@, @"foo.2"@ and that they are located within @"/my/path"@
+Provided the following packages are available: @"foo-1.2"@, @"foo-2"@ and that they are located within @"/my/path"@
 
 <pre>
 <code>
 q).utl.require "foo"
-q) / The file "/my/path/foo.2/init.q" was loaded
+q) / The file "/my/path/foo-2/init.q" was loaded
 </code>
 </pre>
 
@@ -127,12 +127,12 @@ h3(#requirev). .utl.requireV
 
 @.utl.requireV@ operates in the same manner as @.utl.require@ with the excpetion that it also accepts a "version string":#version-strings argument.  Also, given that a version string is provided, it will not choose an exact match first, but will prefer any version that is known to fall within the version string.  Lacking a match in this manner, it will then fall back to the exact match under the assumption that the default version is intended to be a production ready version.  For this reason, it is inadvisable to mix versioned and unversioned packages.
 
-Provided the following packages are available: @"foo"@, @"foo.1.2"@, @"foo.2"@ and that they are located within @"/my/path"@
+Provided the following packages are available: @"foo"@, @"foo-1.2"@, @"foo-2"@ and that they are located within @"/my/path"@
 
 <pre>
 <code>
 q).utl.requireV["foo";"<2"]
-q) / The file "/my/path/foo.1.2/init.q" was loaded
+q) / The file "/my/path/foo-1.2/init.q" was loaded
 
 q).utl.requireV["foo";">=3"]
 q) / The file "/my/path/foo/init.q" was loaded
