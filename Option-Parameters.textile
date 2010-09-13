@@ -1,16 +1,16 @@
-h1. Parameters to "@.utl.addArg@":qutil/option-parsing-facility#addArg, "@.utl.addOpt@":qutil/option-parsing-facility#addOpt, and "@.utl.addOptDef@":qutil/option-parsing-facility#addOptDef
+h1. Parameters to "@.utl.addArg@":qutil/option-parsing-facility#add-arg, "@.utl.addOpt@":qutil/option-parsing-facility#add-opt, and "@.utl.addOptDef@":qutil/option-parsing-facility#add-opt-def
 
 h2(#flags). FLAGS
 
 The flags for an option are  always a list of characters.  It can be any character combination that isn't separated by whitespace.  Multiple names for an option can be provided by using comma separation.  For example, @"size"@ and @"size,count"@ are both valid.  The former will only respond to the option @--size@ while the latter will respond to both @--size@ and @--count@.
 
-"@.utl.addOpt@":qutil/option-parsing-facility#addOpt and "@.utl.addOptDef@":qutil/option-parsing-facility#addOptDef support this parameter.
+"@.utl.addOpt@":qutil/option-parsing-facility#add-opt and "@.utl.addOptDef@":qutil/option-parsing-facility#add-opt-def support this parameter.
 
 h2(#type). TYPE
 
 Type arguments can be of three types: a boolean value, a single character, or a list of characters.  
 
-In the case that the argument is a boolean, the option will be treated as a binary flag.  If the boolean is @1b@, then it is a positive flag.  If the boolean is @0b@, then it is a negative flag.  The practical effects of this become apparent with the third parameter.  *Only* "@.utl.addOpt@":qutil/option-parsing-facility#addOpt supports boolean flag types.
+In the case that the argument is a boolean, the option will be treated as a binary flag.  If the boolean is @1b@, then it is a positive flag.  If the boolean is @0b@, then it is a negative flag.  The practical effects of this become apparent with the third parameter.  *Only* "@.utl.addOpt@":qutil/option-parsing-facility#add-opt supports boolean flag types.
 
 If the argument is a single character, then the option value is cast with that character as if the @$@ operator were being used.  So, for example, to interpret an option as an integer, you would use @"I"@, to interpret it as a date, you would use @"D"@, and to just interpret it as a character list, you would use @"*"@.  
 
@@ -24,13 +24,13 @@ q).utl.addOpt["foo";(),"I";`intList]
 </code>
 </pre>
 
-"@.utl.addArg@":qutil/option-parsing-facility#addArg, "@.utl.addOpt@":qutil/option-parsing-facility#addOpt and "@.utl.addOptDef@":qutil/option-parsing-facility#addOptDef support this parameter.
+"@.utl.addArg@":qutil/option-parsing-facility#add-arg, "@.utl.addOpt@":qutil/option-parsing-facility#add-opt and "@.utl.addOptDef@":qutil/option-parsing-facility#add-opt-def support this parameter.
 
 h2(#default). DEFAULT
 
 The default value, where supported, is the value used for an option if the option is not supplied on the command line.  For all applicable calls, this value is simply used if the option is not present.
 
-"@.utl.addArg@":qutil/option-parsing-facility#addArg and "@.utl.addOptDef@":qutil/option-parsing-facility#addOptDef support this parameter.
+"@.utl.addArg@":qutil/option-parsing-facility#add-arg and "@.utl.addOptDef@":qutil/option-parsing-facility#add-opt-def support this parameter.
 
 h2(#number). NUMBER
 
@@ -44,7 +44,7 @@ The number for a required argument allows you to specify whether 1, a specific n
 | @(),0@|A greedy positional option that will consume all remaining positional parameters.  A default will be used if not provided|
 | @(),N@|A greedy argument that will consume at least N and all remaining positional parameters|
 
-"@.utl.addArg@":qutil/option-parsing-facility#addArg supports this parameter.
+"@.utl.addArg@":qutil/option-parsing-facility#add-arg supports this parameter.
 
 h2(#handler). HANDLER
 
@@ -140,4 +140,4 @@ q)foo
 </code>
 </pre>
 
-"@.utl.addArg@":qutil/option-parsing-facility#addArg, "@.utl.addOpt@":qutil/option-parsing-facility#addOpt and "@.utl.addOptDef@":qutil/option-parsing-facility#addOptDef support this parameter.
+"@.utl.addArg@":qutil/option-parsing-facility#add-arg, "@.utl.addOpt@":qutil/option-parsing-facility#add-opt and "@.utl.addOptDef@":qutil/option-parsing-facility#add-opt-def support this parameter.
