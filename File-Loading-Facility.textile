@@ -123,6 +123,25 @@ h3(#load). .utl.load
 
 @.utl.load@ operates in the same manner as "@.utl.require@":#require with the exception that a file that has already been loaded will be reloaded.
 
+h3(#pkg). .utl.pkg
+
+@.utl.pkg@ operates in the same manner as "@.utl.load@":#load but understands the context of the currently loading package.
+
+This allows you to shorten code that was written as the following:
+
+<pre>
+<code>
+.utl.load .utl.PKGLOADING,"/foo.q"
+</code>
+</pre>
+to
+
+<pre>
+<code>
+.utl.pkg "foo.q"
+</code>
+</pre>
+
 h3(#requirev). .utl.requireV
 
 @.utl.requireV@ operates in the same manner as @.utl.require@ with the excpetion that it also accepts a "version string":#version-strings argument.  Also, given that a version string is provided, it will not choose an exact match first, but will prefer any version that is known to fall within the version string.  Lacking a match in this manner, it will then fall back to the exact match under the assumption that the default version is intended to be a production ready version.  For this reason, it is inadvisable to mix versioned and unversioned packages.
