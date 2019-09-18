@@ -48,6 +48,10 @@ Whitespace between the operator and the version number is not allowed, but all o
 
 h2. Variables
 
+h3. .utl.PKGSTRUCTURE
+
+By setting this to any symbol, library code will be assumed to be at @packageName/newSymbol@. For example if @.utl.PKGSTRUCTURE@ is set to @`foo@, then using @.utl.require "bar"@ will attempt to load code from @bar/foo/init.q@
+
 h3. .utl.FILELOADING
 
 The variable @.utl.FILELOADING@ has the absolute path, as a symbol, of the file that is being loaded through the file loading facility.  If a file or path is loaded through the standard @\l@ directive, @.utl.FILELOADING@ will *not* subsequently change.  Only files loaded through the file loading facility will be placed into @.utl.FILELOADING@.  This variable is intended to allow meta data to be embeded into elements of a large system where the file that a code object or data object has originated from is not immediately apparent.  This variable is unset after the file has succesfully loaded.
